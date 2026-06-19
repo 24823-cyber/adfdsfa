@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 스마트 물리치료사</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f2f1, #e8eaf6);
+      font-family: 'Malgun Gothic', Arial, sans-serif;
+      color: #333;
+    }
+
+    .container {
+      width: min(900px, 92%);
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 28px;
+      color: #00695c;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    /* 인증 섹션 */
+    .auth-box {
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #00796b;
+      text-align: center;
+    }
+
+    input, select, textarea {
+      padding: 12px 14px;
+      border: 1px solid #cfd8dc;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #009688;
+      box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.15);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      height: 46px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    .login-btn { background: #009688; color: white; }
+    .signup-btn { background: #7e57c2; color: white; }
+    .logout-btn { background: #455a64; color: white; }
+    .add-btn { background: #009688; color: white; width: 100%; height: 50px; font-size: 16px; margin-top: 10px; }
+    .delete-btn { background: #ef5350; color: white; }
+    .tts-btn { background: #0288d1; color: white; }
+
+    /* 메인 대시보드 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #f0f4f8;
+    }
+
+    .user-info { font-size: 14px; color: #37474f; }
+
+    .medical-form {
+      background: #f9fbfb;
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid #e0f2f1;
+      margin-bottom: 26px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #004d40;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-bottom: 14px;
+      color: #00796b;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* 진단 기록 리스트 */
+    .list-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #37474f;
+      margin: 30px 0 12px;
+      border-left: 5px solid #009688;
+      padding-left: 10px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 14px; }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #e0e0e0;
+      padding-bottom: 8px;
+    }
+
+    .item-part {
+      font-size: 16px;
+      font-weight: bold;
+      color: #00796b;
+      background: #e0f2f1;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .item-body {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .user-symptom {
+      color: #555;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ai-prescription {
+      color: #1a237e;
+      background: #f5f5ff;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid #3f51b5;
+    }
+
+    .item-date { font-size: 12px; color: #999; }
+    .item-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+    .hidden { display: none; }
+
+    .notice {
+      max-width: 420px;
+      margin: 20px auto 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: #fff8e1;
+      color: #6d4c41;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI 스마트 물리치료사</h1>
+    <div class="subtitle">당신의 통증 부위에 맞는 맞춤형 물리치료 및 운동 요법을 제공합니다.</div>
+
+    <section id="authSection">
+      <div class="auth-box">
+        <h2>환자 로그인 / 등록</h2>
+        <input id="emailInput" type="email" placeholder="이메일 주소" />
+        <input id="passwordInput" type="password" placeholder="비밀번호 (6자리 이상)" />
+        <button class="login-btn" id="loginBtn">로그인</button>
+        <button class="signup-btn" id="signupBtn">신규 회원가입</button>
+      </div>
+      <div class="notice">
+        처음 방문하셨다면 이메일과 비밀번호를 입력 후 [신규 회원가입]을 눌러주세요.
+      </div>
+    </section>
+
+    <section id="mainSection" class="hidden">
+      <div class="top-bar">
+        <div class="user-info">
+          접속 환자 계정: <strong id="userEmail"></strong>
+        </div>
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+
+      <div class="medical-form">
+        <div class="form-group">
+          <label for="partSelect">아픈 부위 선택</label>
+          <select id="partSelect">
+            <option value="목/어깨">목 / 어깨</option>
+            <option value="허리/골반">허리 / 골반</option>
+            <option value="무릎/다리">무릎 / 다리</option>
+            <option value="손목/엘보우">손목 / 팔꿈치(엘보우)</option>
+            <option value="발목/발바닥">발목 / 발바닥</option>
+            <option value="기타 통증">기타 부위</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="symptomInput">상세 증상 입력</label>
+          <textarea id="symptomInput" placeholder="예: 일주일 전부터 고개를 숙일 때 목 뒤가 당기고 날개뼈 주변이 뻐근합니다. 특히 컴퓨터를 오래 하면 심해져요."></textarea>
+        </div>
+        <button class="add-btn" id="addBtn">AI 물리치료사에게 진단받기</button>
+      </div>
+
+      <div id="status" class="status"></div>
+
+      <audio id="audioPlayer" class="hidden" controls></audio>
+
+      <div class="list-title">나의 물리치료 진단 및 처방 기록</div>
+      <div id="dataList" class="list"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    // Firebase SDK 라이브러리 모듈 임포트
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getDatabase, ref, push, set, remove, onValue, off } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    // [중요] 기존에 제공해주신 Firebase 설정값 유지
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIxycIuZ1uTGfBgeYITV3FJEtkd4wZI4Y",
+      authDomain: "gangt-48040.firebaseapp.com",
+      databaseURL: "https://gangt-48040-default-rtdb.firebaseio.com",
+      projectId: "gangt-48040",
+      storageBucket: "gangt-48040.firebasestorage.app",
+      messagingSenderId: "448700973598",
+      appId: "1:448700973598:web:0c21376fed40c29eada40f",
+      measurementId: "G-GZVKBJV9TR"
+    };
+
+
+    // Google Apps Script 웹 앱 URL 설정
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvMCS1wG8RbOJNJc-RrqcTukewC0VYidqz9f59lTzkBCeZJmSfsHW41_VUgsfzkqzu/exec';
+
+    // Firebase 초기화
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
+    // DOM 요소 변수 할당
+    const authSection = document.getElementById('authSection');
+    const mainSection = document.getElementById('mainSection');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userEmail = document.getElementById('userEmail');
+    
+    const partSelect = document.getElementById('partSelect');
+    const symptomInput = document.getElementById('symptomInput');
+    const addBtn = document.getElementById('addBtn');
+    const dataList = document.getElementById('dataList');
+    const statusBox = document.getElementById('status');
+    const audioPlayer = document.getElementById('audioPlayer');
+
+    let currentUser = null;
+    let currentItemsRef = null;
+
+    function setStatus(msg) { statusBox.textContent = msg; }
+
+    function getAuthData() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (!email || !password) { alert('이메일과 비밀번호를 모두 입력해주세요.'); return null; }
+      if (password.length < 6) { alert('비밀번호는 6자리 이상이어야 합니다.'); return null; }
+      return { email, password };
+    }
+
+    // 회원가입
+    signupBtn.addEventListener('click', async () => {
+      const account = getAuthData();
+      if (!account) return;
+      try {
+        await createUserWithEmailAndPassword(auth, account.email, account.password);
+        alert('회원등록이 완료되었습니다!');
+      } catch (e) { alert(getKoreanErrorMessage(e.code)); }
+    });
+
+    // 로그인
+    loginBtn.addEventListener('click', async () => {
+      const account = getAuthData();
+      if (!account) return;
+      try {
+        await signInWithEmailAndPassword(auth, account.email, account.password);
+      } catch (e) { alert(getKoreanErrorMessage(e.code)); }
+    });
+
+    // 로그아웃
+    logoutBtn.addEventListener('click', async () => {
+      try { await signOut(auth); } catch (e) { alert('로그아웃 실패'); }
+    });
+
+    // 인증 상태 변화 감지
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        authSection.classList.add('hidden');
+        mainSection.classList.remove('hidden');
+        userEmail.textContent = user.email;
+        emailInput.value = ''; passwordInput.value = '';
+        startRealtimeListener(user.uid);
+      } else {
+        currentUser = null;
+        authSection.classList.remove('hidden');
+        mainSection.classList.add('hidden');
+        dataList.innerHTML = '';
+        if (currentItemsRef) { off(currentItemsRef); currentItemsRef = null; }
+      }
+    });
+
+    // Firebase 실시간 데이터 리스너 시작
+    function startRealtimeListener(uid) {
+      currentItemsRef = ref(database, `users/${uid}/medical_records`);
+      onValue(currentItemsRef, (snapshot) => {
+        renderData(snapshot.val());
+        setStatus('내역이 최신 상태로 동기화되었습니다.');
+      }, (err) => {
+        setStatus('데이터 동기화 실패. 규칙을 확인하세요.');
+      });
+    }
+
+    // AI 진단 및 Firebase 데이터 추가 프로세스
+    addBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      const part = partSelect.value;
+      const symptom = symptomInput.value.trim();
+
+      if (!symptom) { alert('증상을 상세히 입력해주세요.'); return; }
+
+      try {
+        addBtn.disabled = true;
+        addBtn.textContent = 'AI 물리치료사 분석 중...';
+        setStatus('AI 치료사가 증상을 분석하고 처방을 작성 중입니다...');
+
+        // 1. Apps Script를 통해 OpenAI Chat API 호출 (질문 구성)
+        const promptQuestion = `[부위: ${part}] / [증상: ${symptom}] 의 상태입니다. 이 환자에게 필요한 1) 추정 원인, 2) 집에서 할 수 있는 구체적인 물리치료 및 스트레칭 방법, 3) 주의사항을 전문적인 물리치료사로서 상냥하고 명확하게 한국어로 작성해줘.`;
+        
+        const chatResponse = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ type: 'chat', question: promptQuestion })
+        });
+        const chatData = await chatResponse.json();
+        if (chatData.error) throw new Error(chatData.error);
+        const aiAnswer = chatData.answer;
+
+        // 2. 생성된 AI 답변을 바탕으로 TTS 음성 생성 요청
+        setStatus('처방전 음성을 생성하는 중입니다...');
+        const ttsResponse = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            type: 'tts',
+            text: aiAnswer.substring(0, 400), // 안정적인 생성을 위해 초기 400자 요약 변환
+            model: 'tts-1',
+            voice: 'alloy',
+            speed: 1.0
+          })
+        });
+        const ttsData = await ttsResponse.json();
+        let audioBase64 = ttsData.audioBase64 || "";
+
+        // 3. Firebase Realtime Database에 질문, 답변, 날짜 데이터 저장
+        setStatus('진단 내역을 차트에 저장하는 중입니다...');
+        const itemsRef = ref(database, `users/${currentUser.uid}/medical_records`);
+        const newItemRef = push(itemsRef);
+        
+        await set(newItemRef, {
+          part: part,
+          symptom: symptom,
+          prescription: aiAnswer,
+          audioBase64: audioBase64, // 나중에 다시 들을 수 있게 base64 데이터도 함께 보관
+          createdAt: new Date().toLocaleString('ko-KR')
+        });
+
+        symptomInput.value = '';
+        setStatus('진단 및 처방이 완료되었습니다!');
+        
+        // 바로 음성 재생시키기
+        if (audioBase64) { playBase64Audio(audioBase64); }
+
+      } catch (e) {
+        console.error(e);
+        alert('진단 중 오류 발생: ' + e.message);
+        setStatus('요청 처리에 실패했습니다.');
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = 'AI 물리치료사에게 진단받기';
+      }
+    });
+
+    // 데이터 렌더링 화면 표시
+    function renderData(data) {
+      dataList.innerHTML = '';
+      if (!data) {
+        dataList.innerHTML = '<div style="text-align:center; padding:30px; color:#888;">이전 진단 기록이 없습니다.</div>';
+        return;
+      }
+      const entries = Object.entries(data).reverse();
+      entries.forEach(([id, item]) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div class="item-header">
+            <span class="item-part">🏥 ${escapeHTML(item.part)} 통증</span>
+            <span class="item-date">${item.createdAt}</span>
+          </div>
+          <div class="item-body">
+            <div class="user-symptom"><strong>환자 증상:</strong> ${escapeHTML(item.symptom)}</div>
+            <div class="ai-prescription"><strong>AI 물리치료사 처방:</strong><br>${escapeHTML(item.prescription).replace(/\n/g, '<br>')}</div>
+          </div>
+          <div class="item-actions">
+            ${item.audioBase64 ? `<button class="tts-btn" onclick="window.playPrescriptionAudio('${id}')">🔊 처방 다시듣기</button>` : ''}
+            <button class="delete-btn" onclick="window.deleteRecord('${id}')">기록 삭제</button>
+          </div>
+        `;
+        // 리스트 재생을 돕기 위해 메모리에 임시 보관할 수 있도록 전역 스코프 바인딩 처리
+        if (item.audioBase64) {
+          if(!window.audioCache) window.audioCache = {};
+          window.audioCache[id] = item.audioBase64;
+        }
+        dataList.appendChild(div);
+      });
+    }
+
+    // Base64 음성 재생 유틸리티
+    function playBase64Audio(base64) {
+      const byteCharacters = atob(base64);
+      const byteArrays = [];
+      for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+        const slice = byteCharacters.slice(offset, offset + 512);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) { byteNumbers[i] = slice.charCodeAt(i); }
+        byteArrays.push(new Uint8Array(byteNumbers));
+      }
+      const blob = new Blob(byteArrays, { type: 'audio/mpeg' });
+      audioPlayer.src = URL.createObjectURL(blob);
+      audioPlayer.play();
+    }
+
+    // 전역 함수 바인딩 (컴포넌트 내 인라인 버튼 클릭용)
+    window.playPrescriptionAudio = function(id) {
+      if (window.audioCache && window.audioCache[id]) {
+        playBase64Audio(window.audioCache[id]);
+      } else { alert("재생 가능한 음성 데이터가 없습니다."); }
+    };
+
+    window.deleteRecord = async function(id) {
+      if (!currentUser) return;
+      if (!confirm('해당 진단 내역을 차트에서 정말 삭제하시겠습니까?')) return;
+      try {
+        await remove(ref(database, `users/${currentUser.uid}/medical_records/${id}`));
+      } catch (e) { alert('삭제 실패'); }
+    };
+
+    function escapeHTML(text) {
+      return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function getKoreanErrorMessage(code) {
+      switch (code) {
+        case 'auth/email-already-in-use': return '이미 가입된 이메일입니다.';
+        case 'auth/invalid-email': return '이메일 형식이 올바르지 않습니다.';
+        case 'auth/weak-password': return '비밀번호는 6자리 이상으로 설정해주세요.';
+        case 'auth/invalid-credential': return '이메일 혹은 비밀번호를 다시 확인해주세요.';
+        default: return `오류가 발생했습니다: ${code}`;
+      }
+    }
+  </script>
+</body>
+</html>
